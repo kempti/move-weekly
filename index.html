@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#c026d3">
+<title>Move Weekly</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#fff1f2 0%,#fdf4ff 45%,#f5f3ff 100%);
+    background-attachment:fixed;color:#1e293b;min-height:100vh;line-height:1.4}
+  .wrap{max-width:448px;margin:0 auto;padding:32px 20px 64px}
+  .muted{color:#64748b}
+  .small{font-size:12px}
+  .tiny{font-size:11px}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .logo{width:38px;height:38px;border-radius:14px;background:#c026d3;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+  h1{font-size:26px;font-weight:800;letter-spacing:-0.02em}
+  .sub-h{color:#64748b;font-size:13px;margin:0 0 22px 4px}
+
+  .cycle{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:22px}
+  .chip{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.7);color:#94a3b8}
+  .chip.active{color:#fff}
+  .arrow{color:#cbd5e1;font-size:13px}
+
+  .card{background:#fff;border-radius:24px;padding:20px;box-shadow:0 1px 3px rgba(15,23,42,.06);margin-bottom:12px}
+  .hero{border-radius:28px;padding:24px}
+  .eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8}
+  .dotrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .dot{width:10px;height:10px;border-radius:999px}
+  .hero h2{font-size:30px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px}
+  .hero .focus{color:#64748b;font-size:13px}
+  .hero .meta{color:#94a3b8;font-size:12px;margin-bottom:20px}
+
+  .btn{width:100%;border:none;border-radius:16px;padding:15px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn.dark{background:#1e293b}
+  .btn.ghost{background:#f1f5f9;color:#475569;padding:12px;font-size:13px}
+
+  .label-row{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin:0 0 8px 4px}
+  .pick{width:100%;background:#fff;border:none;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(15,23,42,.06);margin-bottom:8px;cursor:pointer;text-align:left;transition:transform .1s}
+  .pick:active{transform:scale(.99)}
+  .badge{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+  .pick .name{font-weight:700;font-size:15px}
+  .pick .focus{font-size:12px;color:#94a3b8}
+  .done-tag{font-size:12px;font-weight:700;color:#059669;flex-shrink:0}
+
+  .rowbetween{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .bars{display:flex;gap:8px}
+  .bar{flex:1;height:10px;border-radius:999px;background:#f1f5f9}
+
+  .tips{background:rgba(255,255,255,.65)}
+  .tips ul{list-style:none}
+  .tips li{font-size:12px;color:#64748b;display:flex;gap:8px;margin-bottom:6px}
+  .tips .b{color:#e879f9;font-weight:800}
+
+  .datarow{display:flex;gap:8px;margin-top:12px}
+  .datarow .btn{flex:1}
+
+  .linkbtn{background:none;border:none;color:#94a3b8;font-size:12px;display:block;margin:12px auto 0;cursor:pointer}
+  .linkbtn:hover{color:#475569}
+
+  .back{background:none;border:none;color:#94a3b8;font-size:14px;display:flex;align-items:center;gap:2px;margin-bottom:16px;cursor:pointer}
+  .wtitle{font-size:30px;font-weight:800;letter-spacing:-0.02em;margin-bottom:22px}
+  .section{background:#fff;border-radius:24px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .sechead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+  .sechead h3{font-size:18px;font-weight:800}
+  .sechead .note{font-size:11px;color:#94a3b8}
+  .row{width:100%;background:none;border:none;border-top:1px solid #f8fafc;display:flex;align-items:flex-start;gap:12px;padding:12px 0;text-align:left;cursor:pointer}
+  .row:first-of-type{border-top:none}
+  .box{margin-top:2px;width:24px;height:24px;border-radius:8px;background:#f1f5f9;color:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;font-size:14px}
+  .box.on{background:#10b981;color:#fff}
+  .rowtext{flex:1}
+  .rowlabel{font-weight:600;font-size:15px}
+  .rowlabel.done{text-decoration:line-through;color:#94a3b8}
+  .rowlabel .sub{color:#94a3b8;font-weight:500}
+  .cue{display:block;font-size:12px;color:#94a3b8;margin-top:2px}
+
+  .done-wrap{padding-top:40px;text-align:center}
+  .done-icon{width:80px;height:80px;border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:34px}
+  .done-wrap h2{font-size:24px;font-weight:800;margin-bottom:8px}
+  .exlist .exitem{border-top:1px solid #f1f5f9;padding-top:14px;margin-top:14px}
+  .exlist .exitem:first-child{border-top:none;padding-top:2px;margin-top:2px}
+  .exsvg{background:#f8fafc;border-radius:14px;padding:8px 4px;margin-bottom:10px}
+  .exsvg svg{display:block;margin:0 auto}
+  .exrow{border-top:none !important;padding:0 !important}
+
+  /* ---- Game layer ---- */
+  .charcard{display:flex;gap:14px;align-items:center;background:#fff;border-radius:24px;padding:16px;box-shadow:0 1px 3px rgba(15,23,42,.06);margin-bottom:12px}
+  .avatar{width:82px;height:94px;flex-shrink:0;background:linear-gradient(180deg,#fdf4ff,#faf5ff);border-radius:18px;display:flex;align-items:center;justify-content:center}
+  .charinfo{flex:1;min-width:0}
+  .rank{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#9333ea}
+  .lvl{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:1px}
+  .xptrack{height:12px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin-top:8px}
+  .xpfill{height:100%;background:linear-gradient(90deg,#c026d3,#9333ea);border-radius:999px;transition:width .5s ease}
+  .xpnote{font-size:11px;color:#94a3b8;margin-top:5px}
+  .badges{display:flex;gap:7px}
+  .bdg{flex:1;text-align:center;background:#fff;border-radius:14px;padding:10px 4px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .bdg .ic{font-size:19px;filter:grayscale(1);opacity:.3}
+  .bdg.on .ic{filter:none;opacity:1}
+  .bdg .bn{font-size:9px;color:#94a3b8;margin-top:3px;font-weight:700;line-height:1.2}
+  .bdg.on .bn{color:#64748b}
+  .topt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #eef2f7;border-radius:14px;padding:13px 14px;margin-bottom:8px;font-size:14px;font-weight:600;cursor:pointer;color:#334155;transition:transform .1s}
+  .topt:active{transform:scale(.99)}
+  .topt.correct{border-color:#10b981;background:#ecfdf5;color:#047857}
+  .topt.wrong{border-color:#fb7185;background:#fff1f2;color:#be123c}
+  .topt.dim{opacity:.5}
+  .lvlup{background:linear-gradient(90deg,#fdf4ff,#fae8ff);border:1px solid #f0abfc;border-radius:16px;padding:12px;text-align:center;color:#9333ea;font-weight:700;font-size:14px;margin-bottom:12px}
+  .xpgain{display:inline-block;background:#faf5ff;color:#9333ea;font-weight:800;font-size:13px;padding:5px 14px;border-radius:999px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none">
+<script>
+(function(){
+  "use strict";
+
+  var WORKOUTS = [
+    { id:"upper", name:"Upper Body", short:"Upper", focus:"Back, chest, shoulders & arms",
+      color:"#7c3aed", soft:"#f5f3ff", text:"#6d28d9",
+      warmup:["Arm circles — 30 sec each direction","Shoulder rolls — 30 sec","Marching or light jog on the spot — 2 min"],
+      exercises:[
+        {name:"Bench press", sets:"3", reps:"8–12", cue:"Lie flat on a bench with the weight at chest level. Press straight up until your arms are extended, then lower slowly. Start with a light barbell or dumbbells you can control for every rep — add weight only once it feels easy."},
+        {name:"Seated rows", sets:"3", reps:"10–12", cue:"Sit at the cable row machine with your feet braced and back straight. Pull the handle to your stomach, squeezing your shoulder blades together, then return with control. Keep your torso still — let your back and arms do the work."},
+        {name:"Lateral raises", sets:"3", reps:"12", cue:"Light dumbbells. Raise your arms out to the sides up to shoulder height, then lower slowly. Keep a slight bend in your elbows."},
+        {name:"Face pulls", sets:"3", reps:"12–15", cue:"Set a cable or band at head height with a rope handle. Pull it toward your face, hands splitting apart by your ears and elbows high, then return slowly. Great for your posture."},
+        {name:"Hammer curls", sets:"3", reps:"12", cue:"Hold dumbbells with a neutral grip — palms facing each other, thumbs up. Curl up keeping your elbows tucked at your sides, then lower slowly. Hits your biceps and forearms."},
+        {name:"Skull crushers", sets:"3", reps:"10–12", cue:"Lie on a bench holding a light barbell or dumbbells above your chest. Bending only at your elbows, lower the weight toward your forehead, then extend back up. Keep your upper arms still and start light."},
+        {name:"Overhead tricep extension", sets:"3", reps:"12", cue:"Hold one dumbbell overhead with both hands. Bend your elbows to lower it behind your head, keeping your elbows pointing forward, then extend back up. Keep your upper arms still."}
+      ],
+      cooldown:["Chest & shoulder stretch — 30 sec each side","Overhead tricep stretch — 30 sec each arm"] },
+    { id:"lower", name:"Lower Body", short:"Lower", focus:"Legs & glutes",
+      color:"#f59e0b", soft:"#fffbeb", text:"#b45309",
+      warmup:["Leg swings — 30 sec each leg","Bodyweight squats (slow) — 1 min","Marching on the spot — 2 min"],
+      exercises:[
+        {name:"Goblet squats", sets:"3", reps:"10–12", cue:"Hold a dumbbell or kettlebell against your chest with both hands. Squat down keeping your chest up and heels flat, then stand. The weight helps you balance and sit a little deeper."},
+        {name:"Reformer squats", sets:"2", reps:"4 foot positions + pulses", cue:"On the reformer, press out and in through your squat series: wide heels, heels together with toes turned out, shoulder-width, then one leg at a time. Finish each position with a set of small pulses."},
+        {name:"Glute bridges", sets:"3", reps:"15", cue:"Lie on your back, knees bent, feet flat. Drive your hips up and squeeze your glutes hard at the top, then lower with control."},
+        {name:"Glute kickbacks", sets:"3", reps:"12 each side", cue:"On your hands and knees, keep the knee bent and drive one foot up toward the ceiling, squeezing your glute at the top. Lower with control, then switch sides. Add an ankle weight to make it harder."},
+        {name:"Side-lying leg raises", sets:"3", reps:"12 each side", cue:"Lie on your side with your legs stacked and straight. Lift your top leg up with control, then lower slowly without rocking your body. Switch sides."},
+        {name:"Calf raises", sets:"3", reps:"20", cue:"Rise onto your toes, lower slowly."}
+      ],
+      cooldown:["Standing quad stretch — 30 sec each leg","Seated hamstring stretch — 30 sec each leg"] },
+    { id:"full", name:"Full Body", short:"Full", focus:"All-round strength",
+      color:"#059669", soft:"#ecfdf5", text:"#047857",
+      warmup:["Arm circles + leg swings — 1 min","Jumping jacks or step-touch — 2 min","Slow squats — 1 min"],
+      exercises:[
+        {name:"Goblet squats", sets:"3", reps:"10–12", cue:"Hold a dumbbell at your chest, squat down keeping your chest up and heels flat, then stand tall."},
+        {name:"Bench press", sets:"3", reps:"8–10", cue:"Lie flat on a bench and press the weight from your chest up to straight arms, lowering with control. Keep it light enough to keep good form on every rep."},
+        {name:"Seated rows", sets:"3", reps:"10–12", cue:"Sit tall, pull the handle to your stomach and squeeze your shoulder blades together, then return with control."},
+        {name:"Glute bridges", sets:"3", reps:"15", cue:"Drive your hips up and squeeze your glutes hard at the top, then lower with control."},
+        {name:"Lateral raises", sets:"3", reps:"12", cue:"Light dumbbells. Raise your arms out to the sides up to shoulder height, then lower slowly."},
+        {name:"Hammer curls", sets:"3", reps:"12", cue:"Neutral grip, palms facing each other. Curl up keeping your elbows tucked, then lower slowly."},
+        {name:"Dead bug", sets:"3", reps:"10 each side", cue:"Lie on your back, arms pointing up, knees bent up. Slowly lower one arm and the opposite leg, then switch. Keep your lower back pressed to the floor."},
+        {name:"Plank", sets:"3", reps:"20–40 sec", cue:"Forearms on the floor, body in a straight line from head to heels. Keep your hips level and your tummy tight. Build up the time as you get stronger."}
+      ],
+      cooldown:["Full-body stretch — reach up tall, then fold forward — 1 min","Deep breaths — 1 min"] }
+  ];
+
+  var TIPS = [
+    "Rest 45–60 seconds between sets.",
+    "Move slowly with good form — that beats rushing every time.",
+    "When it starts feeling easy, add a rep or a little weight.",
+    "Fuel up: eat enough and get some protein. Muscle is built with food, not by skipping meals.",
+    "Take rest days — your muscles actually grow when you recover."
+  ];
+
+  var KEY = "moveweekly_progress_v1";
+
+  function getWeekKey(){
+    var d = new Date();
+    var jan1 = new Date(d.getFullYear(), 0, 1);
+    var week = Math.ceil((((d - jan1) / 86400000) + jan1.getDay() + 1) / 7);
+    return d.getFullYear() + "-W" + week;
+  }
+
+  function defaultProgress(){
+    return { currentIndex:0, totalSessions:0, weekKey:getWeekKey(), doneThisWeek:[], xp:0, triviaCorrect:0, triviaSeen:[] };
+  }
+
+  function validIds(arr){
+    if(!Array.isArray(arr)) return [];
+    return arr.filter(function(x){ return WORKOUTS.some(function(w){ return w.id === x; }); });
+  }
+
+  function loadProgress(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var p = JSON.parse(raw);
+        var merged = {
+          currentIndex: Number(p.currentIndex) || 0,
+          totalSessions: Number(p.totalSessions) || 0,
+          weekKey: p.weekKey || getWeekKey(),
+          doneThisWeek: validIds(p.doneThisWeek),
+          xp: Number(p.xp) || 0,
+          triviaCorrect: Number(p.triviaCorrect) || 0,
+          triviaSeen: Array.isArray(p.triviaSeen) ? p.triviaSeen.filter(function(n){ return typeof n==="number" && n>=0; }) : []
+        };
+        if(merged.currentIndex < 0 || merged.currentIndex >= WORKOUTS.length) merged.currentIndex = 0;
+        if(merged.weekKey !== getWeekKey()){ merged.weekKey = getWeekKey(); merged.doneThisWeek = []; }
+        return merged;
+      }
+    }catch(e){}
+    return defaultProgress();
+  }
+
+  function saveProgress(){
+    try{ localStorage.setItem(KEY, JSON.stringify(progress)); }catch(e){}
+  }
+
+  var progress = loadProgress();
+  var state = { screen:"home", activeId:null, checked:{} };
+
+  // ---- Exercise diagram engine ----
+  function personSVG(bones, head, color, dots){
+    var s='<g stroke="'+color+'" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">';
+    for(var i=0;i<bones.length;i++){var b=bones[i];s+='<line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+b[2]+'" y2="'+b[3]+'"/>';}
+    s+='</g><circle cx="'+head[0]+'" cy="'+head[1]+'" r="'+head[2]+'" fill="'+color+'"/>';
+    if(dots){for(var j=0;j<dots.length;j++){s+='<circle cx="'+dots[j][0]+'" cy="'+dots[j][1]+'" r="3" fill="'+color+'"/>';}}
+    return s;
+  }
+  function buildDiagram(m){
+    var eq=m.eq||"";
+    var g1='<g>'+eq+(m.pa||"")+personSVG(m.a,m.ah,"#c7ccd6",m.da)+'</g>';
+    var g2='<g transform="translate(132,0)">'+eq+(m.pb||"")+personSVG(m.b,m.bh,"#334155",m.db)+'</g>';
+    var gr='<line x1="14" y1="134" x2="106" y2="134" stroke="#e9edf3" stroke-width="3" stroke-linecap="round"/><line x1="146" y1="134" x2="238" y2="134" stroke="#e9edf3" stroke-width="3" stroke-linecap="round"/>';
+    var ar='<g stroke="#cbd5e1" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="112" y1="82" x2="138" y2="82"/><polyline points="131,76 139,82 131,88"/></g>';
+    var lab='<text x="60" y="150" font-size="8.5" fill="#94a3b8" text-anchor="middle">'+esc(m.la||"start")+'</text><text x="192" y="150" font-size="8.5" fill="#94a3b8" text-anchor="middle">'+esc(m.lb||"end")+'</text>';
+    return '<svg viewBox="0 0 252 156" width="100%" height="150" preserveAspectRatio="xMidYMid meet">'+gr+g1+g2+ar+lab+'</svg>';
+  }
+  function buildHold(m){
+    var eq=m.eq||"";
+    var fig='<g transform="translate(60,0)">'+eq+personSVG(m.a,m.ah,"#334155",m.da)+'</g>';
+    var gr='<line x1="70" y1="134" x2="196" y2="134" stroke="#e9edf3" stroke-width="3" stroke-linecap="round"/>';
+    var ck='<g transform="translate(198,30)"><circle r="9" fill="none" stroke="#cbd5e1" stroke-width="2.6"/><line x1="0" y1="0" x2="0" y2="-5" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/><line x1="0" y1="0" x2="4" y2="2" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/></g>';
+    var lab='<text x="126" y="150" font-size="8.5" fill="#94a3b8" text-anchor="middle">'+esc(m.la||"hold")+'</text>';
+    return '<svg viewBox="0 0 252 156" width="100%" height="150" preserveAspectRatio="xMidYMid meet">'+gr+fig+ck+lab+'</svg>';
+  }
+  var MOVES = {
+    "Upright rows":{la:"bar at thighs",lb:"pull to chest",a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,50,92],[72,50,70,92],[50,92,70,92]],ah:[60,38,8],da:[[50,92],[70,92]],b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,38,58],[38,58,54,64],[72,50,82,58],[82,58,66,64],[54,64,66,64]],bh:[60,38,8],db:[[54,64],[66,64]]},
+    "Reformer squats":{la:"knees bent",lb:"press out",eq:'<line x1="16" y1="120" x2="100" y2="120" stroke="#e9edf3" stroke-width="3"/><line x1="16" y1="128" x2="100" y2="128" stroke="#e9edf3" stroke-width="3"/><rect x="22" y="106" width="44" height="13" rx="2" fill="#f0f3f8"/><line x1="94" y1="120" x2="94" y2="94" stroke="#e9edf3" stroke-width="4"/>',a:[[38,112,62,112],[62,112,76,98],[76,98,92,106]],ah:[30,110,7],b:[[38,112,62,112],[62,112,78,108],[78,108,92,104]],bh:[30,110,7]},
+    "Seated rows":{la:"reach",lb:"pull in",eq:'<rect x="28" y="110" width="26" height="5" rx="1" fill="#e9edf3"/><rect x="88" y="96" width="6" height="26" fill="#e9edf3"/><rect x="82" y="112" width="16" height="6" rx="1" fill="#e9edf3"/>',a:[[44,78,44,108],[44,108,66,106],[66,106,86,110],[80,110,95,110],[44,80,78,96],[78,96,92,100]],ah:[44,62,8],da:[[78,96]],b:[[44,78,44,108],[44,108,66,106],[66,106,86,110],[80,110,95,110],[44,80,34,88],[34,88,52,96],[52,96,92,100]],bh:[44,62,8],db:[[52,96]]},
+    "Hammer curls":{la:"arms down",lb:"curl up",a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,47,72],[47,72,47,88],[72,50,73,72],[73,72,73,88]],ah:[60,38,8],da:[[47,88],[73,88]],b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,47,72],[47,72,44,54],[72,50,73,72],[73,72,76,54]],bh:[60,38,8],db:[[44,54],[76,54]]},
+    "Skull crushers":{la:"arms up",lb:"to forehead",eq:'<rect x="24" y="110" width="54" height="8" rx="2" fill="#e9edf3"/><rect x="70" y="118" width="4" height="13" fill="#e9edf3"/>',a:[[36,108,68,108],[68,108,82,118],[82,118,82,131],[76,131,91,131],[40,108,40,90],[40,90,40,76],[30,76,50,76]],ah:[28,106,7],da:[[30,76],[50,76]],b:[[36,108,68,108],[68,108,82,118],[82,118,82,131],[76,131,91,131],[40,108,40,90],[40,90,28,84],[22,84,40,84]],bh:[28,106,7],db:[[22,84],[40,84]]},
+    "Overhead tricep extension":{la:"arms up",lb:"behind head",pa:'<rect x="54" y="21" width="12" height="9" rx="2" fill="#c7ccd6"/>',a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,56,28],[72,50,64,28]],ah:[60,38,8],pb:'<rect x="54" y="49" width="12" height="9" rx="2" fill="#334155"/>',b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,46,36],[46,36,60,52],[72,50,74,36],[74,36,60,52]],bh:[60,38,8]},
+    "Face pulls":{la:"reach up",lb:"pull to face",eq:'<rect x="54" y="8" width="12" height="5" rx="1" fill="#e9edf3"/>',a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,56,22],[72,50,64,22],[56,22,60,13],[64,22,60,13]],ah:[60,38,8],b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,36,40],[36,40,52,30],[72,50,84,40],[84,40,68,30],[52,30,60,13],[68,30,60,13]],bh:[60,38,8]},
+    "Squats":{la:"stand",lb:"squat",a:[[60,42,60,84],[60,84,60,108],[60,108,60,132],[54,132,69,132],[60,48,63,66],[63,66,63,84]],ah:[60,31,8],da:[[63,84]],b:[[74,100,66,66],[74,100,60,106],[60,106,58,132],[52,132,67,132],[66,66,78,72],[78,72,90,74]],bh:[64,54,8],db:[[90,74]]},
+    "Romanian deadlifts":{la:"stand",lb:"hinge back",a:[[60,42,60,84],[60,84,60,108],[60,108,60,132],[54,132,69,132],[60,48,61,86],[49,88,71,88]],ah:[60,31,8],da:[[61,86]],b:[[72,90,48,76],[72,90,70,110],[70,110,68,132],[62,132,77,132],[48,76,50,104],[40,106,60,106]],bh:[40,72,8],db:[[50,104]]},
+    "Hip thrusts":{la:"hips down",lb:"drive up",eq:'<rect x="20" y="100" width="34" height="10" rx="2" fill="#e9edf3"/><rect x="24" y="110" width="4" height="22" fill="#e9edf3"/>',a:[[44,100,66,122],[66,122,90,116],[90,116,94,132],[88,132,103,132],[60,120,72,120]],ah:[30,95,7],b:[[44,100,66,104],[66,104,90,104],[90,104,94,132],[88,132,103,132],[60,102,72,102]],bh:[30,95,7]},
+    "Reformer footwork":{la:"knees bent",lb:"press out",eq:'<line x1="16" y1="120" x2="100" y2="120" stroke="#e9edf3" stroke-width="3"/><line x1="16" y1="128" x2="100" y2="128" stroke="#e9edf3" stroke-width="3"/><rect x="22" y="106" width="44" height="13" rx="2" fill="#f0f3f8"/><line x1="94" y1="120" x2="94" y2="94" stroke="#e9edf3" stroke-width="4"/>',a:[[38,112,62,112],[62,112,76,98],[76,98,92,106]],ah:[30,110,7],b:[[38,112,62,112],[62,112,78,108],[78,108,92,104]],bh:[30,110,7]},
+    "Clamshells":{la:"knees together",lb:"open knee",a:[[34,114,66,114],[66,116,82,124],[82,124,72,131],[66,112,82,120],[82,120,72,128],[40,112,46,124],[46,124,36,118]],ah:[26,114,7],b:[[34,114,66,114],[66,116,82,124],[82,124,72,131],[66,112,80,104],[80,104,72,124],[40,112,46,124],[46,124,36,118]],bh:[26,114,7]},
+    "Goblet squats":{la:"stand",lb:"squat",pa:'<rect x="50" y="53" width="11" height="11" rx="2.5" fill="#c7ccd6"/>',a:[[60,42,60,84],[60,84,60,108],[60,108,60,132],[54,132,69,132],[60,48,64,60],[64,60,58,60]],ah:[60,31,8],pb:'<rect x="55" y="66" width="11" height="11" rx="2.5" fill="#334155"/>',b:[[74,100,66,66],[74,100,60,106],[60,106,58,132],[52,132,67,132],[66,66,72,78],[72,78,64,72]],bh:[64,54,8]},
+    "Glute kickbacks":{la:"knee tucked",lb:"kick up",a:[[30,124,42,102],[42,102,74,102],[74,102,72,124],[74,102,84,116],[84,116,78,124]],ah:[28,98,7],da:[[30,124]],b:[[30,124,42,102],[42,102,74,102],[74,102,72,124],[74,102,90,92],[90,92,102,86]],bh:[28,98,7],db:[[30,124]]},
+    "Side-lying leg raises":{la:"legs together",lb:"lift top leg",a:[[36,116,72,116],[72,116,88,120],[88,120,102,122],[72,114,88,116],[88,116,102,118],[42,114,48,126],[48,126,38,120]],ah:[28,114,7],b:[[36,116,72,116],[72,116,88,120],[88,120,102,122],[72,114,90,100],[90,100,104,92],[42,114,48,126],[48,126,38,120]],bh:[28,114,7]},
+    "Cable curls":{la:"arms down",lb:"curl up",eq:'<rect x="52" y="123" width="16" height="9" rx="2" fill="#e9edf3"/>',a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,50,88],[72,50,70,88],[48,90,72,90],[60,90,60,123]],ah:[60,38,8],b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,50,74],[50,74,52,60],[72,50,70,74],[70,74,68,60],[50,60,70,60],[60,60,60,123]],bh:[60,38,8]},
+    "Bench press":{la:"at chest",lb:"press up",eq:'<rect x="20" y="112" width="58" height="8" rx="2" fill="#e9edf3"/><rect x="25" y="120" width="4.5" height="12" fill="#e9edf3"/><rect x="69" y="120" width="4.5" height="12" fill="#e9edf3"/>',a:[[40,110,72,110],[72,110,86,120],[86,120,86,131],[80,131,95,131],[40,110,30,99],[30,99,41,96],[30,96,52,96]],ah:[28,105,7],da:[[30,96],[52,96],[41,96]],b:[[40,110,72,110],[72,110,86,120],[86,120,86,131],[80,131,95,131],[40,110,41,92],[41,92,41,78],[30,78,52,78]],bh:[28,105,7],db:[[30,78],[52,78],[41,78]]},
+    "Bodyweight squats":{la:"stand",lb:"squat",a:[[60,42,60,84],[60,84,60,108],[60,108,60,132],[54,132,69,132],[60,48,63,66],[63,66,63,84]],ah:[60,31,8],da:[[63,84]],b:[[74,100,66,66],[74,100,60,106],[60,106,58,132],[52,132,67,132],[66,66,78,72],[78,72,90,74]],bh:[64,54,8],db:[[90,74]]},
+    "Cossack squats":{la:"wide",lb:"shift side",a:[[60,50,60,86],[48,50,72,50],[60,86,38,131],[32,131,47,131],[60,86,82,131],[76,131,91,131],[48,50,60,74],[72,50,60,74]],ah:[60,38,8],da:[[60,74]],b:[[62,58,62,96],[54,58,70,58],[62,96,80,112],[80,112,80,131],[74,131,89,131],[62,96,30,126],[24,126,39,126],[54,58,62,74],[70,58,62,74]],bh:[62,46,8],db:[[62,74]]},
+    "Reverse lunges":{la:"stand",lb:"step back",a:[[60,48,60,84],[60,84,60,108],[60,108,60,132],[54,132,69,132],[60,50,62,68],[62,68,62,86]],ah:[60,31,8],da:[[62,86]],b:[[60,66,60,92],[60,92,58,112],[58,112,58,132],[52,132,67,132],[60,92,78,118],[78,118,92,130],[86,129,101,129],[60,68,60,88]],bh:[60,54,8],db:[[60,88]]},
+    "Reformer hamstring curl":{la:"legs out",lb:"bend knees",eq:'<line x1="18" y1="120" x2="104" y2="120" stroke="#e9edf3" stroke-width="3"/><line x1="18" y1="128" x2="104" y2="128" stroke="#e9edf3" stroke-width="3"/><rect x="26" y="106" width="46" height="13" rx="2" fill="#f0f3f8"/><line x1="98" y1="120" x2="98" y2="86" stroke="#e9edf3" stroke-width="3"/><circle cx="98" cy="84" r="3" fill="#dde3ec"/><line x1="98" y1="86" x2="90" y2="106" stroke="#dde3ec" stroke-width="2"/>',a:[[36,112,66,112],[66,112,86,110],[86,110,98,107]],ah:[30,110,7],b:[[36,112,66,112],[66,112,84,100],[84,100,74,116]],bh:[30,110,7]},
+    "Glute bridges":{la:"hips down",lb:"lift hips",a:[[36,126,70,126],[70,126,90,116],[90,116,96,132],[90,132,105,132]],ah:[28,124,7],b:[[36,126,70,104],[70,104,92,104],[92,104,96,132],[90,132,105,132]],bh:[28,124,7]},
+    "Bent-over rows":{la:"arms hang",lb:"row up",a:[[46,82,66,92],[66,92,68,112],[68,112,68,132],[62,132,77,132],[46,82,49,98],[49,98,51,111]],ah:[38,78,8],da:[[51,111]],b:[[46,82,66,92],[66,92,68,112],[68,112,68,132],[62,132,77,132],[46,82,58,74],[58,74,53,93]],bh:[38,78,8],db:[[53,93]]},
+    "Shoulder press":{la:"at shoulders",lb:"press up",a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,42,64],[42,64,50,54],[72,50,78,64],[78,64,70,54]],ah:[60,38,8],da:[[50,54],[70,54]],b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,49,32],[49,32,51,22],[72,50,71,32],[71,32,69,22]],bh:[60,38,8],db:[[51,22],[69,22]]},
+    "Lateral raises":{la:"arms down",lb:"raise out",a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,46,86],[72,50,74,86]],ah:[60,38,8],da:[[46,86],[74,86]],b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,26,50],[72,50,94,50]],bh:[60,38,8],db:[[26,50],[94,50]]},
+    "Bicep curls":{la:"arms down",lb:"curl up",a:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,47,72],[47,72,47,88],[72,50,73,72],[73,72,73,88]],ah:[60,38,8],da:[[47,88],[73,88]],b:[[60,50,60,88],[48,50,72,50],[60,88,52,132],[46,132,61,132],[60,88,68,132],[62,132,77,132],[48,50,47,72],[47,72,44,54],[72,50,73,72],[73,72,76,54]],bh:[60,38,8],db:[[44,54],[76,54]]},
+    "Chair tricep dips":{la:"arms straight",lb:"lower",eq:'<rect x="68" y="98" width="30" height="34" rx="3" fill="#e9edf3"/>',a:[[62,94,56,108],[56,108,42,114],[42,114,28,120],[22,120,37,120],[62,94,76,98]],ah:[60,84,7],da:[[76,98]],b:[[62,104,56,112],[56,112,42,116],[42,116,28,122],[22,122,37,122],[62,104,80,100],[80,100,76,98]],bh:[60,94,7],db:[[76,98]]},
+    "Seated leg extensions":{la:"knee bent",lb:"straighten",eq:'<rect x="38" y="104" width="42" height="5" rx="1" fill="#e9edf3"/><rect x="38" y="80" width="5" height="27" rx="1" fill="#e9edf3"/><line x1="42" y1="109" x2="42" y2="132" stroke="#e9edf3" stroke-width="4" stroke-linecap="round"/><line x1="76" y1="109" x2="76" y2="132" stroke="#e9edf3" stroke-width="4" stroke-linecap="round"/>',a:[[58,80,58,104],[58,104,80,104],[80,104,82,128],[76,128,91,128],[58,84,72,102]],ah:[58,66,8],da:[[72,102]],b:[[58,80,58,104],[58,104,80,104],[80,104,104,101],[58,84,72,102]],bh:[58,66,8],db:[[104,101]]},
+    "Calf raises":{la:"heels down",lb:"rise up",a:[[60,50,60,88],[60,88,52,132],[52,132,60,132],[60,88,68,132],[68,132,76,132],[48,50,72,50],[48,50,47,84],[72,50,73,84]],ah:[60,38,8],da:[[47,76],[73,76]],b:[[60,42,60,80],[60,80,52,120],[52,120,58,132],[60,80,68,120],[68,120,74,132],[48,42,72,42],[48,42,47,76],[72,42,73,76]],bh:[60,30,8]},
+    "Squat to overhead press":{la:"squat",lb:"press up",a:[[60,62,60,92],[48,52,72,52],[60,92,52,108],[52,108,50,131],[44,131,59,131],[60,92,68,108],[68,108,70,131],[64,131,79,131],[48,52,44,66],[44,66,50,56],[72,52,76,66],[76,66,70,56]],ah:[60,50,8],da:[[50,56],[70,56]],b:[[60,52,60,90],[48,52,72,52],[60,90,52,131],[46,131,61,131],[60,90,68,131],[62,131,77,131],[48,52,49,34],[49,34,51,24],[72,52,71,34],[71,34,69,24]],bh:[60,40,8],db:[[51,24],[69,24]]},
+    "Step-ups":{la:"foot up",lb:"stand up",eq:'<rect x="66" y="108" width="42" height="26" rx="3" fill="#e9edf3"/>',a:[[50,60,50,92],[50,92,48,132],[42,132,57,132],[50,92,66,100],[66,100,76,108],[50,62,50,84]],ah:[50,45,8],da:[[50,84]],b:[[74,44,74,78],[74,78,68,108],[74,78,80,108],[74,46,74,70]],bh:[74,32,8],db:[[74,70]]},
+    "Dead bug":{la:"knees and arms up",lb:"extend",a:[[32,118,64,118],[40,118,40,96],[64,118,74,100],[74,100,88,100]],ah:[24,116,7],da:[[20,110]],b:[[32,118,64,118],[40,118,20,110],[64,118,94,122],[88,122,103,122]],bh:[24,116,7]},
+    "Feet-in-straps abduction":{la:"together",lb:"open wide",eq:'<line x1="18" y1="122" x2="104" y2="122" stroke="#e9edf3" stroke-width="3"/><line x1="18" y1="129" x2="104" y2="129" stroke="#e9edf3" stroke-width="3"/><rect x="30" y="108" width="42" height="13" rx="2" fill="#f0f3f8"/>',a:[[32,114,64,114],[64,114,72,84]],ah:[26,112,7],da:[[72,84]],b:[[32,114,64,114],[64,114,52,86],[64,114,86,86]],bh:[26,112,7],db:[[52,86],[86,86]]},
+    "Easy cardio finisher (optional)":{la:"knee up",lb:"switch",a:[[60,56,60,90],[60,90,66,132],[60,132,75,132],[60,90,48,104],[48,104,52,116],[60,58,70,74],[60,58,50,72]],ah:[60,42,8],da:[[52,116],[70,74],[50,72]],b:[[60,56,60,90],[60,90,52,132],[46,132,61,132],[60,90,72,104],[72,104,76,116],[60,58,50,74],[60,58,70,72]],bh:[60,42,8],db:[[76,116],[50,74],[70,72]]}
+  };
+  var HOLDS = {
+    "Plank":{la:"hold ~20-40 sec",a:[[60,126,88,126],[88,126,90,112],[90,112,60,120],[60,120,36,126],[32,126,41,126]],ah:[96,110,7]},
+    "Incline plank hold":{la:"hold ~15-25 sec",eq:'<rect x="82" y="104" width="26" height="30" rx="3" fill="#e9edf3"/>',a:[[78,101,54,116],[54,116,30,130],[24,130,39,130],[84,104,78,101],[84,104,98,104]],ah:[84,93,7]}
+  };
+
+  function exDiagram(name){
+    if(HOLDS[name]) return buildHold(HOLDS[name]);
+    if(MOVES[name]) return buildDiagram(MOVES[name]);
+    return "";
+  }
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  // ---- Game layer: levels, XP, badges, trivia ----
+  var XP_WORKOUT = 60, XP_TRIVIA = 20;
+
+  var RANKS = [
+    {min:0,    name:"Rookie"},
+    {min:100,  name:"Mover"},
+    {min:250,  name:"Riser"},
+    {min:450,  name:"Strong"},
+    {min:700,  name:"Athlete"},
+    {min:1000, name:"Powerhouse"},
+    {min:1400, name:"Champion"},
+    {min:1900, name:"Legend"}
+  ];
+
+  function levelInfo(xp){
+    xp = xp || 0;
+    var i = 0;
+    for(var k=0;k<RANKS.length;k++){ if(xp >= RANKS[k].min) i = k; }
+    var level = i+1, name = RANKS[i].name, curMin = RANKS[i].min, nextMin;
+    if(i < RANKS.length-1){ nextMin = RANKS[i+1].min; }
+    else { var over = Math.floor((xp - RANKS[i].min)/600); level = RANKS.length + over; curMin = RANKS[i].min + over*600; nextMin = curMin + 600; }
+    return {level:level, name:name, curMin:curMin, nextMin:nextMin};
+  }
+
+  var BADGES = [
+    {ic:"🎯", name:"First step",  test:function(p){ return p.totalSessions>=1; }},
+    {ic:"🔥", name:"10 workouts", test:function(p){ return p.totalSessions>=10; }},
+    {ic:"💪", name:"25 workouts", test:function(p){ return p.totalSessions>=25; }},
+    {ic:"🏆", name:"50 workouts", test:function(p){ return p.totalSessions>=50; }},
+    {ic:"🧠", name:"10 trivia",   test:function(p){ return (p.triviaCorrect||0)>=10; }},
+    {ic:"⭐", name:"Level 5",     test:function(p){ return levelInfo(p.xp).level>=5; }}
+  ];
+
+  // Each entry: [question, correctAnswer, wrong, wrong, wrong]. Options are shuffled when shown.
+  var TRIVIA = [
+    ["What is the capital of Canada?","Ottawa","Toronto","Vancouver","Montreal"],
+    ["Which planet is the hottest in our solar system?","Venus","Mercury","Mars","Jupiter"],
+    ["How many bones are in the adult human body?","206","201","215","189"],
+    ["Who painted the Mona Lisa?","Leonardo da Vinci","Michelangelo","Raphael","Vincent van Gogh"],
+    ["What is the largest ocean on Earth?","Pacific","Atlantic","Indian","Arctic"],
+    ["Which gas do plants mainly absorb from the air?","Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],
+    ["In what year did World War II end?","1945","1939","1918","1950"],
+    ["What is the chemical symbol for gold?","Au","Ag","Gd","Go"],
+    ["What is the largest country in the world by area?","Russia","Canada","China","United States"],
+    ["How many continents are there?","7","5","6","8"],
+    ["What is the smallest prime number?","2","1","3","0"],
+    ["Who wrote Romeo and Juliet?","William Shakespeare","Charles Dickens","Jane Austen","Mark Twain"],
+    ["What is the hardest natural substance on Earth?","Diamond","Gold","Iron","Quartz"],
+    ["Which planet is known as the Red Planet?","Mars","Venus","Jupiter","Saturn"],
+    ["What is the capital of Japan?","Tokyo","Kyoto","Osaka","Seoul"],
+    ["How many sides does a hexagon have?","6","5","7","8"],
+    ["Which gas makes up most of Earth's atmosphere?","Nitrogen","Oxygen","Carbon dioxide","Argon"],
+    ["Which egg-laying Australian mammal has a duck-like bill?","Platypus","Kangaroo","Koala","Wombat"],
+    ["Who developed the theory of general relativity?","Albert Einstein","Isaac Newton","Niels Bohr","Galileo"],
+    ["What is the currency of Japan?","Yen","Won","Yuan","Ringgit"],
+    ["How many players from one team are on a soccer field?","11","10","9","12"],
+    ["What is often called the powerhouse of the cell?","Mitochondria","Nucleus","Ribosome","Chloroplast"],
+    ["What is the freezing point of water in Celsius?","0","32","100","-10"],
+    ["Who was the first person to walk on the Moon?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","Michael Collins"],
+    ["What is the largest planet in our solar system?","Jupiter","Saturn","Neptune","Earth"],
+    ["How many strings does a standard guitar have?","6","4","5","7"],
+    ["Which language has the most native speakers worldwide?","Mandarin Chinese","English","Spanish","Hindi"],
+    ["What is the capital of Australia?","Canberra","Sydney","Melbourne","Brisbane"],
+    ["Which blood type is the universal donor?","O negative","AB positive","A positive","B negative"],
+    ["In 4/4 time, how many beats are in one bar?","4","3","2","6"],
+    ["What is the tallest mountain above sea level?","Mount Everest","K2","Kilimanjaro","Denali"],
+    ["Which element has the atomic number 1?","Hydrogen","Helium","Oxygen","Carbon"],
+    ["What do you call a baby kangaroo?","Joey","Cub","Calf","Kit"],
+    ["How many colours are in a rainbow?","7","6","5","8"],
+    ["What is the largest animal on Earth?","Blue whale","African elephant","Giraffe","Orca"],
+    ["Which organ pumps blood around the body?","Heart","Lungs","Liver","Kidneys"],
+    ["What is the capital of France?","Paris","Lyon","Marseille","Nice"],
+    ["Which sea creature has eight arms?","Octopus","Squid","Jellyfish","Starfish"]
+  ];
+
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function pickTrivia(){
+    if(!Array.isArray(progress.triviaSeen)) progress.triviaSeen = [];
+    if(progress.triviaSeen.length >= TRIVIA.length) progress.triviaSeen = [];
+    var avail = [];
+    for(var i=0;i<TRIVIA.length;i++){ if(progress.triviaSeen.indexOf(i)===-1) avail.push(i); }
+    var idx = avail[Math.floor(Math.random()*avail.length)];
+    progress.triviaSeen.push(idx);
+    saveProgress();
+    var e = TRIVIA[idx];
+    return { q:e[0], correct:e[1], order:shuffle(e.slice(1)), answered:false, chosen:null, gotright:false, bonus:false };
+  }
+
+  function answerTrivia(ti){
+    var t = state.trivia;
+    if(!t || t.answered) return;
+    t.answered = true;
+    if(ti < 0){ t.chosen = -1; }
+    else {
+      t.chosen = ti;
+      t.gotright = (t.order[ti] === t.correct);
+      if(t.gotright){
+        progress.xp = (progress.xp||0) + XP_TRIVIA;
+        progress.triviaCorrect = (progress.triviaCorrect||0) + 1;
+        t.bonus = true;
+        saveProgress();
+      }
+    }
+    render(); window.scrollTo(0,0);
+  }
+
+  function characterSVG(level){
+    var tier = Math.min(level,6);
+    var outfit = {1:"#c4b5fd",2:"#a78bfa",3:"#9333ea",4:"#7c3aed",5:"#6d28d9",6:"#6d28d9"}[tier];
+    var skin="#f2c7a0", hair="#8a5a33", shoe="#475569", gold="#fbbf24";
+    var p="", flex = level>=3, fists;
+    if(level>=5) p+='<circle cx="60" cy="74" r="50" fill="#f0abfc" opacity="0.22"/>';
+    p+='<g stroke="'+skin+'" stroke-width="9" stroke-linecap="round"><line x1="53" y1="92" x2="51" y2="118"/><line x1="67" y1="92" x2="69" y2="118"/></g>';
+    p+='<g fill="'+shoe+'"><ellipse cx="49" cy="120" rx="8" ry="4"/><ellipse cx="71" cy="120" rx="8" ry="4"/></g>';
+    p+='<rect x="45" y="84" width="30" height="14" rx="6" fill="'+outfit+'"/>';
+    p+='<rect x="46" y="54" width="28" height="36" rx="12" fill="'+outfit+'"/>';
+    if(flex){
+      p+='<g stroke="'+skin+'" stroke-width="8" stroke-linecap="round" fill="none"><path d="M49 60 L37 58 L46 44"/><path d="M71 60 L83 58 L74 44"/></g>';
+      fists=[[46,44],[74,44]];
+    } else {
+      p+='<g stroke="'+skin+'" stroke-width="8" stroke-linecap="round"><line x1="49" y1="60" x2="43" y2="86"/><line x1="71" y1="60" x2="77" y2="86"/></g>';
+      fists=[[43,86],[77,86]];
+    }
+    p+='<circle cx="60" cy="34" r="18" fill="'+skin+'"/>';
+    p+='<path d="M42 32 Q44 14 60 14 Q76 14 78 32 Q70 24 60 24 Q50 24 42 32 Z" fill="'+hair+'"/>';
+    p+='<circle cx="54" cy="35" r="2.1" fill="#3b2a1a"/><circle cx="66" cy="35" r="2.1" fill="#3b2a1a"/>';
+    p+='<path d="M55 41 Q60 45 65 41" stroke="#3b2a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    p+='<circle cx="50" cy="40" r="2.4" fill="#fb7185" opacity="0.5"/><circle cx="70" cy="40" r="2.4" fill="#fb7185" opacity="0.5"/>';
+    if(level>=2){
+      p+='<path d="M42 27 Q60 20 78 27" stroke="#ec4899" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+      p+='<path d="M78 27 l7 -3 M78 29 l7 1" stroke="#ec4899" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    }
+    if(level>=3){
+      for(var i=0;i<fists.length;i++){ var fx=fists[i][0], fy=fists[i][1];
+        p+='<g fill="#334155"><rect x="'+(fx-7)+'" y="'+(fy-6)+'" width="4.5" height="12" rx="1.5"/><rect x="'+(fx+3)+'" y="'+(fy-6)+'" width="4.5" height="12" rx="1.5"/><rect x="'+(fx-4)+'" y="'+(fy-2)+'" width="9" height="4" rx="1"/></g>';
+      }
+    }
+    if(level>=4){
+      p+='<path d="M52 56 L60 70 L68 56" stroke="#f59e0b" stroke-width="2.4" fill="none"/>';
+      p+='<circle cx="60" cy="73" r="6" fill="'+gold+'" stroke="#d97706" stroke-width="1.5"/>';
+      p+='<text x="60" y="76.5" font-size="7" fill="#b45309" text-anchor="middle" font-family="sans-serif" font-weight="bold">★</text>';
+    }
+    if(level>=5){
+      var sp=[[24,40,3],[96,52,3.4],[30,86,2.4],[92,92,2.6],[82,20,2.4]];
+      for(var s=0;s<sp.length;s++){ var X=sp[s][0], Y=sp[s][1], r=sp[s][2];
+        p+='<path d="M'+X+' '+(Y-r)+' l'+(r*0.5)+' '+(r*0.9)+' l'+(-r*0.5)+' '+(r*0.9)+' l'+(-r*0.5)+' '+(-r*0.9)+' Z" fill="'+gold+'" opacity="0.9"/>';
+      }
+    }
+    if(level>=6){
+      p+='<path d="M47 16 L51 6 L60 13 L69 6 L73 16 Z" fill="'+gold+'" stroke="#d97706" stroke-width="1.2" stroke-linejoin="round"/>';
+    }
+    return '<svg viewBox="0 0 120 140" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">'+p+'</svg>';
+  }
+
+  function xpBarHTML(li){
+    var span = li.nextMin - li.curMin, cur = (progress.xp||0) - li.curMin;
+    var pct = span>0 ? Math.max(0, Math.min(100, Math.round(cur/span*100))) : 100;
+    var toGo = Math.max(0, li.nextMin - (progress.xp||0));
+    return '<div class="xptrack"><div class="xpfill" style="width:'+pct+'%"></div></div>'
+      + '<div class="xpnote">'+toGo+' XP to level '+(li.level+1)+'</div>';
+  }
+
+  function charCardHTML(){
+    var li = levelInfo(progress.xp);
+    return '<div class="charcard">'
+      + '<div class="avatar">'+characterSVG(li.level)+'</div>'
+      + '<div class="charinfo">'
+        + '<div class="rank">'+esc(li.name)+'</div>'
+        + '<div class="lvl">Level '+li.level+'</div>'
+        + xpBarHTML(li)
+      + '</div></div>';
+  }
+
+  function badgesHTML(){
+    var items = BADGES.map(function(b){
+      var on = b.test(progress);
+      return '<div class="bdg'+(on?" on":"")+'"><div class="ic">'+b.ic+'</div><div class="bn">'+esc(b.name)+'</div></div>';
+    }).join("");
+    return '<p class="label-row" style="margin-top:4px">Badges</p><div class="badges">'+items+'</div>';
+  }
+
+  function cycleHTML(cur){
+    return '<div class="cycle">' + WORKOUTS.map(function(w,i){
+      var active = w.id === cur;
+      return '<span class="chip' + (active?" active":"") + '"' + (active?' style="background:'+w.color+'"':"") + '>' + w.short + '</span>'
+        + (i < WORKOUTS.length-1 ? '<span class="arrow">→</span>' : "");
+    }).join("") + '</div>';
+  }
+
+  function dashboardHTML(){
+    var next = WORKOUTS[progress.currentIndex] || WORKOUTS[0];
+
+    var picks = WORKOUTS.map(function(w){
+      var done = progress.doneThisWeek.indexOf(w.id) !== -1;
+      return '<button class="pick" data-action="open" data-id="'+w.id+'">'
+        + '<span class="badge" style="background:'+w.soft+';color:'+w.text+'">'+w.short.charAt(0)+'</span>'
+        + '<span style="flex:1"><span class="name" style="display:block">'+w.name+'</span><span class="focus">'+w.focus+'</span></span>'
+        + (done ? '<span class="done-tag">✓ done</span>' : "")
+        + '</button>';
+    }).join("");
+
+    var bars = WORKOUTS.map(function(w){
+      var done = progress.doneThisWeek.indexOf(w.id) !== -1;
+      return '<div class="bar"' + (done?' style="background:'+w.color+'"':"") + '></div>';
+    }).join("");
+
+    var tips = TIPS.map(function(t){ return '<li><span class="b">·</span>'+esc(t)+'</li>'; }).join("");
+
+    var allTime = progress.totalSessions > 0
+      ? '<p class="tiny muted" style="margin-top:12px">'+progress.totalSessions+' workouts done all-time 💪</p>'
+      : "";
+
+    return ''
+      + '<div class="brand"><span class="logo">💪</span><h1>Move Weekly</h1></div>'
+      + '<p class="sub-h">3 sessions a week, in any order that fits your life.</p>'
+      + charCardHTML()
+      + cycleHTML(next.id)
+      + '<div class="card hero" style="box-shadow:0 0 0 4px '+next.soft+', 0 1px 3px rgba(15,23,42,.06)">'
+        + '<div class="dotrow"><span class="dot" style="background:'+next.color+'"></span><span class="eyebrow">Next up</span></div>'
+        + '<h2>'+next.name+'</h2>'
+        + '<p class="focus">'+next.focus+'</p>'
+        + '<p class="meta">≈ 50 minutes · '+next.exercises.length+' moves</p>'
+        + '<button class="btn" style="background:'+next.color+'" data-action="open" data-id="'+next.id+'">Start workout →</button>'
+      + '</div>'
+      + '<p class="label-row">Or pick any day</p>'
+      + picks
+      + '<div class="card" style="margin-top:12px"><div class="rowbetween"><span style="font-weight:700;font-size:14px">🔥 This week</span><span class="tiny muted">'+progress.doneThisWeek.length+' of 3</span></div><div class="bars">'+bars+'</div>'+allTime+'</div>'
+      + badgesHTML()
+      + '<div class="card tips"><div style="font-weight:700;font-size:14px;color:#475569;margin-bottom:8px">A few things worth knowing</div><ul>'+tips+'</ul></div>'
+      + '<div class="card"><div style="font-weight:700;font-size:14px;margin-bottom:4px">Your data</div><p class="muted small">Saved on this device automatically. Export a backup to keep it safe or move to another phone.</p><div class="datarow"><button class="btn ghost" data-action="export">Export backup</button><button class="btn ghost" data-action="import">Import backup</button></div></div>'
+      + '<button class="linkbtn" data-action="reset">↺ Reset the week</button>';
+  }
+
+  function rowHTML(key,label,sub,cue,checked){
+    return '<button class="row" data-action="toggle" data-key="'+key+'">'
+      + '<span class="box'+(checked?" on":"")+'">✓</span>'
+      + '<span class="rowtext"><span class="rowlabel'+(checked?" done":"")+'">'+esc(label)+(sub?' <span class="sub">· '+esc(sub)+'</span>':"")+'</span>'
+      + (cue ? '<span class="cue">'+esc(cue)+'</span>' : "")
+      + '</span></button>';
+  }
+
+  function exerciseItemHTML(key, e, checked){
+    var svg = exDiagram(e.name);
+    return '<div class="exitem">'
+      + (svg ? '<div class="exsvg">'+svg+'</div>' : "")
+      + '<button class="row exrow" data-action="toggle" data-key="'+key+'">'
+      + '<span class="box'+(checked?" on":"")+'">✓</span>'
+      + '<span class="rowtext"><span class="rowlabel'+(checked?" done":"")+'">'+esc(e.name)+' <span class="sub">· '+esc(e.sets+" × "+e.reps)+'</span></span>'
+      + '<span class="cue">'+esc(e.cue)+'</span></span>'
+      + '</button>'
+      + '</div>';
+  }
+
+  function sectionHTML(title,note,rows){
+    return '<div class="section"><div class="sechead"><h3>'+title+'</h3><span class="note">'+note+'</span></div>'+rows+'</div>';
+  }
+
+  function workoutHTML(w){
+    var ex = w.exercises.map(function(e,i){ return exerciseItemHTML("ex"+i, e, !!state.checked["ex"+i]); }).join("");
+    return ''
+      + '<button class="back" data-action="home">‹ Home</button>'
+      + '<div class="dotrow"><span class="dot" style="background:'+w.color+'"></span><span class="eyebrow">'+w.focus+'</span></div>'
+      + '<h1 class="wtitle">'+w.name+'</h1>'
+      + sectionHTML("Workout","rest 45–60 sec between sets",'<div class="exlist">'+ex+'</div>')
+      + '<button class="btn" style="background:'+w.color+';margin-top:4px" data-action="complete">✓ Mark workout complete</button>';
+  }
+
+  function doneHTML(w){
+    var next = WORKOUTS[progress.currentIndex] || WORKOUTS[0];
+    var li = levelInfo(progress.xp);
+    var leveled = li.level > (state.preLevel || li.level);
+    var t = state.trivia || { answered:true, order:[], correct:"", bonus:false };
+    var h = '';
+    h += '<div style="text-align:center;padding-top:12px">'
+      + '<div style="width:116px;height:128px;margin:0 auto">'+characterSVG(li.level)+'</div>'
+      + '<h2 style="font-size:24px;font-weight:800;margin-top:2px">Workout complete!</h2>'
+      + '<p class="muted" style="margin-bottom:2px">'+esc(w.name)+' logged.</p>'
+      + '<div class="xpgain">+'+XP_WORKOUT+' XP'+(t.bonus?(' &nbsp;+'+XP_TRIVIA+' bonus'):'')+'</div>'
+      + '</div>';
+    if(leveled) h += '<div class="lvlup" style="margin-top:14px">⭐ Level up! You\'re now <b>'+esc(li.name)+'</b> · Level '+li.level+'</div>';
+    h += '<div class="card" style="margin-top:14px"><div class="rowbetween" style="margin-bottom:4px"><span class="rank">'+esc(li.name)+' · Level '+li.level+'</span><span class="tiny muted">'+(progress.xp||0)+' XP</span></div>'+xpBarHTML(li)+'</div>';
+    h += '<div class="card"><div style="font-weight:800;font-size:14px;margin-bottom:6px">🧠 Trivia break</div>';
+    if(!t.answered){
+      h += '<p class="small muted" style="margin-bottom:12px">Get it right for +'+XP_TRIVIA+' bonus XP.</p>'
+        + '<p style="font-weight:600;margin-bottom:12px">'+esc(t.q)+'</p>';
+      for(var i=0;i<t.order.length;i++){
+        h += '<button class="topt" data-action="trivia" data-ti="'+i+'">'+esc(t.order[i])+'</button>';
+      }
+      h += '<button class="linkbtn" data-action="trivia" data-ti="-1" style="margin-top:2px">Skip</button>';
+    } else {
+      for(var j=0;j<t.order.length;j++){
+        var opt = t.order[j], cls = "topt dim";
+        if(opt === t.correct) cls = "topt correct";
+        else if(j === t.chosen) cls = "topt wrong";
+        h += '<div class="'+cls+'">'+esc(opt)+(opt===t.correct?' ✓':'')+'</div>';
+      }
+      var msg = t.gotright ? ('Correct! +'+XP_TRIVIA+' XP')
+              : (t.chosen===-1 ? 'Skipped — no worries.' : 'Not quite — the answer\'s highlighted.');
+      h += '<p class="small" style="margin-top:10px;font-weight:700;color:'+(t.gotright?'#047857':'#64748b')+'">'+msg+'</p>';
+    }
+    h += '</div>';
+    h += '<p class="muted small" style="text-align:center;margin:2px 0 14px">Next up: <b style="color:#475569">'+esc(next.name)+'</b></p>';
+    h += '<button class="btn dark" data-action="home">Back to home</button>';
+    return h;
+  }
+
+  function render(){
+    var app = document.getElementById("app");
+    var html;
+    if(state.screen === "workout"){
+      var wv = WORKOUTS.filter(function(x){ return x.id === state.activeId; })[0];
+      html = workoutHTML(wv);
+    } else if(state.screen === "done"){
+      var wd = WORKOUTS.filter(function(x){ return x.id === state.activeId; })[0];
+      html = doneHTML(wd);
+    } else {
+      html = dashboardHTML();
+    }
+    app.innerHTML = '<div class="wrap">' + html + '</div>';
+  }
+
+  function open(id){ state.screen="workout"; state.activeId=id; state.checked={}; render(); window.scrollTo(0,0); }
+  function home(){ state.screen="home"; state.activeId=null; state.checked={}; render(); window.scrollTo(0,0); }
+
+  function toggle(key){ var y=window.scrollY; state.checked[key]=!state.checked[key]; render(); window.scrollTo(0,y); }
+
+  function complete(){
+    var idx = -1;
+    for(var i=0;i<WORKOUTS.length;i++){ if(WORKOUTS[i].id===state.activeId){ idx=i; break; } }
+    var nextIndex = (idx+1) % WORKOUTS.length;
+    if(progress.doneThisWeek.indexOf(state.activeId) === -1) progress.doneThisWeek.push(state.activeId);
+    progress.currentIndex = nextIndex;
+    progress.totalSessions = (progress.totalSessions||0) + 1;
+    progress.weekKey = getWeekKey();
+    state.preLevel = levelInfo(progress.xp).level;
+    progress.xp = (progress.xp||0) + XP_WORKOUT;
+    saveProgress();
+    state.trivia = pickTrivia();
+    state.screen = "done";
+    render(); window.scrollTo(0,0);
+  }
+
+  function resetWeek(){
+    if(!window.confirm("Reset your week and all-time progress? This can't be undone.")) return;
+    progress = defaultProgress();
+    saveProgress();
+    state.checked = {};
+    render();
+  }
+
+  function exportData(){
+    try{
+      var data = JSON.stringify(progress, null, 2);
+      var blob = new Blob([data], { type:"application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var stamp = new Date().toISOString().slice(0,10);
+      a.href = url;
+      a.download = "move-weekly-backup-" + stamp + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }catch(e){ window.alert("Couldn't export right now. Try again."); }
+  }
+
+  function importData(file){
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        var data = JSON.parse(ev.target.result);
+        if(!data || typeof data !== "object" || !("currentIndex" in data)) throw new Error("bad");
+        var sameWeek = data.weekKey === getWeekKey();
+        progress = {
+          currentIndex: Number(data.currentIndex) || 0,
+          totalSessions: Number(data.totalSessions) || 0,
+          weekKey: getWeekKey(),
+          doneThisWeek: sameWeek ? validIds(data.doneThisWeek) : [],
+          xp: Number(data.xp) || 0,
+          triviaCorrect: Number(data.triviaCorrect) || 0,
+          triviaSeen: Array.isArray(data.triviaSeen) ? data.triviaSeen.filter(function(n){ return typeof n==="number" && n>=0; }) : []
+        };
+        if(progress.currentIndex < 0 || progress.currentIndex >= WORKOUTS.length) progress.currentIndex = 0;
+        saveProgress();
+        state.screen = "home"; state.activeId = null; state.checked = {};
+        render();
+        window.alert("Backup imported — you're all set.");
+      }catch(err){
+        window.alert("That file didn't look like a backup from this app. Export one first, then import that file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById("app").addEventListener("click", function(e){
+    var el = e.target.closest ? e.target.closest("[data-action]") : null;
+    if(!el){
+      var n = e.target;
+      while(n && n !== this && !n.getAttribute("data-action")) n = n.parentNode;
+      el = (n && n.getAttribute && n.getAttribute("data-action")) ? n : null;
+    }
+    if(!el) return;
+    var a = el.getAttribute("data-action");
+    if(a === "open") open(el.getAttribute("data-id"));
+    else if(a === "home") home();
+    else if(a === "complete") complete();
+    else if(a === "toggle") toggle(el.getAttribute("data-key"));
+    else if(a === "trivia") answerTrivia(parseInt(el.getAttribute("data-ti"),10));
+    else if(a === "reset") resetWeek();
+    else if(a === "export") exportData();
+    else if(a === "import") document.getElementById("importFile").click();
+  });
+
+  document.getElementById("importFile").addEventListener("change", function(e){
+    if(e.target.files && e.target.files[0]) importData(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
